@@ -2,6 +2,8 @@
 
 一个小巧的桌面工具（Rust + Slint），用来保存多个 Factorio 多人服务器的「地址 + 密码」，并一键启动游戏、自动加入选中的服务器。
 
+**本项目完全由 claude 生成，除了这句。纯许愿式自用项目，本人不做任何安全性、可靠性、稳定性保证。**
+
 ## 使用说明
 
 1. **首次启动**：程序会在常见位置自动查找 Steam 客户端和 `factorio.exe`，并据此选择启动方式：
@@ -95,7 +97,15 @@ note = ""
 - Steam 自动检测只查找默认安装位置，不读取注册表；装在其他位置时请手动选择 `steam.exe`。
 - 游戏已经在运行时再次启动，具体行为由 Factorio 决定，启动器不检测进程。
 
-## 构建
+## 安装
+
+### cargo 从 github 下载
+
+```sh
+cargo install --git https://github.com/EricW123/faclauncher
+```
+
+### 从源码构建
 
 需要 Rust stable 工具链。
 
