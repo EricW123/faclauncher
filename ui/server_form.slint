@@ -1,0 +1,104 @@
+import { Button, LineEdit, TextEdit, Palette } from "std-widgets.slint";
+
+// 新增/编辑服务器的模态对话框。
+export component ServerForm inherits Rectangle {
+    in property <string> title-text;
+    in-out property <string> name;
+    in-out property <string> address;
+    in-out property <string> password;
+    in-out property <string> note;
+    // 点击保存后由 Rust 返回的错误
+    in property <string> error-text;
+    pure callback check-address(string) -> string;
+    callback submit();
+    callback cancel();
+
+    property <bool> show-password: false;
+    property <string> address-error: root.address == "" ? "" : root.check-address(root.address);
+
+    background: #00000088;
+    // 吞掉对话框外的点击
+    TouchArea { }
+
+    Rectangle {
+        width: min(460px, root.width - 32px);
+        height: form.preferred-height;
+        background: Palette.background;
+        border-radius: 8px;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #0006;
+
+        form := VerticalLayout {
+            padding: 18px;
+            spacing: 6px;
+
+            Text {
+                text: root.title-text;
+                font-size: 16px;
+                font-weight: 700;
+            }
+
+            Text { text: "名称 *"; }
+            name-input := LineEdit {
+                text <=> root.name;
+                placeholder-text: "例如：朋友的 SE 服";
+                accepted => { root.submit(); }
+            }
+
+            Text { text: "地址 *"; }
+            LineEdit {
+                text <=> root.address;
+                placeholder-text: "host、host:port 或 [IPv6]:port";
+                accepted => { root.submit(); }
+            }
+            if root.address-error != "": Text {
+                text: root.address-error;
+                color: #d32f2f;
+                font-size: 11px;
+            }
+
+            Text { text: "密码（可留空）"; }
+            HorizontalLayout {
+                spacing: 6px;
+                LineEdit {
+                    text <=> root.password;
+                    input-type: root.show-password ? InputType.text : InputType.password;
+                    accepted => { root.submit(); }
+                }
+                Button {
+                    text: root.show-password ? "隐藏" : "显示";
+                    clicked => { root.show-password = !root.show-password; }
+                }
+            }
+
+            Text { text: "备注"; }
+            TextEdit {
+                text <=> root.note;
+                height: 64px;
+            }
+
+            if root.error-text != "": Text {
+                text: root.error-text;
+                color: #d32f2f;
+                wrap: word-wrap;
+            }
+
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                padding-top: 6px;
+                Button {
+                    text: "取消";
+                    clicked => { root.cancel(); }
+                }
+                Button {
+                    text: "保存";
+                    primary: true;
+                    clicked => { root.submit(); }
+                }
+            }
+        }
+    }
+
+    init => { name-input.focus(); }
+}

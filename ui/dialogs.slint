@@ -1,0 +1,50 @@
+import { Button, Palette } from "std-widgets.slint";
+
+// 通用模态提示框：一个主按钮，可选一个次按钮（secondary-text 为空则不显示）。
+export component ModalBox inherits Rectangle {
+    in property <string> title-text;
+    in property <string> message;
+    in property <string> primary-text: "确定";
+    in property <string> secondary-text;
+    callback primary-clicked();
+    callback secondary-clicked();
+
+    background: #00000088;
+    TouchArea { }
+
+    Rectangle {
+        width: min(420px, root.width - 32px);
+        height: box.preferred-height;
+        background: Palette.background;
+        border-radius: 8px;
+        drop-shadow-blur: 16px;
+        drop-shadow-color: #0006;
+
+        box := VerticalLayout {
+            padding: 18px;
+            spacing: 10px;
+            Text {
+                text: root.title-text;
+                font-size: 16px;
+                font-weight: 700;
+            }
+            Text {
+                text: root.message;
+                wrap: word-wrap;
+            }
+            HorizontalLayout {
+                alignment: end;
+                spacing: 8px;
+                if root.secondary-text != "": Button {
+                    text: root.secondary-text;
+                    clicked => { root.secondary-clicked(); }
+                }
+                Button {
+                    text: root.primary-text;
+                    primary: true;
+                    clicked => { root.primary-clicked(); }
+                }
+            }
+        }
+    }
+}

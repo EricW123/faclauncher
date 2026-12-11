@@ -1,0 +1,74 @@
+import { ListView, Palette } from "std-widgets.slint";
+import { ServerItem } from "types.slint";
+
+// 左侧服务器列表：单击选中，双击启动并加入。
+export component ServerList inherits Rectangle {
+    in property <[ServerItem]> servers;
+    in property <int> selected-index;
+    callback item-clicked(int);
+    callback item-double-clicked(int);
+
+    border-width: 1px;
+    border-color: Palette.border;
+    border-radius: 6px;
+    clip: true;
+
+    ListView {
+        for item[i] in root.servers: Rectangle {
+            property <bool> selected: i == root.selected-index;
+            height: 52px;
+            background: selected ? Palette.selection-background : (ta.has-hover ? Palette.alternate-background : transparent);
+
+            ta := TouchArea {
+                clicked => { root.item-clicked(i); }
+                double-clicked => { root.item-double-clicked(i); }
+            }
+
+            HorizontalLayout {
+                padding-left: 12px;
+                padding-right: 12px;
+                spacing: 8px;
+
+                VerticalLayout {
+                    horizontal-stretch: 1;
+                    alignment: center;
+                    spacing: 2px;
+                    Text {
+                        text: item.name;
+                        font-weight: 600;
+                        overflow: elide;
+                        color: selected ? Palette.selection-foreground : Palette.foreground;
+                    }
+                    Text {
+                        text: item.address;
+                        font-size: 11px;
+                        overflow: elide;
+                        color: selected ? Palette.selection-foreground : Palette.foreground;
+                        opacity: 0.7;
+                    }
+                }
+
+                if item.has-password: VerticalLayout {
+                    horizontal-stretch: 0;
+                    alignment: center;
+                    Rectangle {
+                        border-radius: 4px;
+                        border-width: 1px;
+                        border-color: selected ? Palette.selection-foreground : Palette.border;
+                        HorizontalLayout {
+                            padding-left: 6px;
+                            padding-right: 6px;
+                            padding-top: 1px;
+                            padding-bottom: 1px;
+                            Text {
+                                text: "密码";
+                                font-size: 10px;
+                                color: selected ? Palette.selection-foreground : Palette.foreground;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

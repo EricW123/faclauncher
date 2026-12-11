@@ -1,0 +1,167 @@
+import { Button, ComboBox, LineEdit, GroupBox, Palette } from "std-widgets.slint";
+
+// 可执行文件路径：输入框 + 浏览 + 自动检测 + 错误提示。
+component ExePicker inherits GroupBox {
+    in-out property <string> path;
+    in property <string> placeholder;
+    in property <string> hint;
+    callback edited(string);
+    callback browse();
+    callback detect();
+
+    vertical-stretch: 0;
+    VerticalLayout {
+        spacing: 6px;
+        HorizontalLayout {
+            spacing: 6px;
+            LineEdit {
+                text <=> root.path;
+                placeholder-text: root.placeholder;
+                edited(text) => { root.edited(text); }
+            }
+            Button {
+                text: "浏览…";
+                clicked => { root.browse(); }
+            }
+            Button {
+                text: "自动检测";
+                clicked => { root.detect(); }
+            }
+        }
+        if root.hint != "": Text {
+            text: root.hint;
+            color: #d32f2f;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// 设置页：启动方式、Steam / Factorio 可执行文件、数据文件位置。
+export component SettingsPage inherits VerticalLayout {
+    // 0 = 通过 Steam 启动，1 = 直接运行 Factorio
+    in-out property <int> launch-mode;
+    in-out property <string> exe-path;
+    in-out property <string> steam-path;
+    in property <string> data-path;
+    pure callback check-exe(string) -> string;
+    pure callback check-steam(string) -> string;
+    callback launch-mode-changed(int);
+    callback exe-edited(string);
+    callback browse-exe();
+    callback detect-exe();
+    callback steam-edited(string);
+    callback browse-steam();
+    callback detect-steam();
+    callback save-as();
+    callback open-existing();
+    callback back();
+
+    spacing: 12px;
+
+    HorizontalLayout {
+        alignment: start;
+        spacing: 12px;
+        Button {
+            text: "← 返回";
+            clicked => { root.back(); }
+        }
+        Text {
+            text: "设置";
+            font-size: 18px;
+            font-weight: 700;
+            vertical-alignment: center;
+        }
+    }
+
+    GroupBox {
+        title: "启动方式";
+        vertical-stretch: 0;
+        VerticalLayout {
+            spacing: 6px;
+            HorizontalLayout {
+                alignment: start;
+                ComboBox {
+                    min-width: 260px;
+                    model: ["通过 Steam 启动（Steam 版）", "直接运行 Factorio（独立版 / 非 Steam 版）"];
+                    current-index <=> root.launch-mode;
+                    selected => { root.launch-mode-changed(self.current-index); }
+                }
+            }
+            Text {
+                text: root.launch-mode == 0
+                    ? "等价于：steam -applaunch 427520 --mp-connect <地址> [--password <密码>]"
+                    : "等价于：factorio --mp-connect <地址> [--password <密码>]";
+                wrap: word-wrap;
+                font-size: 11px;
+                opacity: 0.75;
+            }
+        }
+    }
+
+    if root.launch-mode == 0: ExePicker {
+        title: "Steam 客户端";
+        path <=> root.steam-path;
+        placeholder: "例如 C:\\Program Files (x86)\\Steam\\steam.exe";
+        hint: root.check-steam(root.steam-path);
+        edited(t) => { root.steam-edited(t); }
+        browse => { root.browse-steam(); }
+        detect => { root.detect-steam(); }
+    }
+
+    if root.launch-mode == 1: ExePicker {
+        title: "Factorio 可执行文件";
+        path <=> root.exe-path;
+        placeholder: "例如 C:\\Program Files\\Factorio\\bin\\x64\\factorio.exe";
+        hint: root.check-exe(root.exe-path);
+        edited(t) => { root.exe-edited(t); }
+        browse => { root.browse-exe(); }
+        detect => { root.detect-exe(); }
+    }
+
+    GroupBox {
+        title: "数据文件位置";
+        vertical-stretch: 0;
+        VerticalLayout {
+            spacing: 6px;
+            LineEdit {
+                text: root.data-path;
+                read-only: true;
+            }
+            HorizontalLayout {
+                alignment: start;
+                spacing: 6px;
+                Button {
+                    text: "另存到新位置…";
+                    clicked => { root.save-as(); }
+                }
+                Button {
+                    text: "打开已有文件…";
+                    clicked => { root.open-existing(); }
+                }
+            }
+            Text {
+                text: "可以把数据文件放在网盘同步目录中，在多台设备上「打开已有文件」共用同一份服务器列表。";
+                wrap: word-wrap;
+                font-size: 11px;
+                opacity: 0.75;
+            }
+        }
+    }
+
+    Rectangle {
+        border-radius: 6px;
+        border-width: 1px;
+        border-color: #e0a000;
+        background: #e0a00018;
+        HorizontalLayout {
+            padding: 10px;
+            Text {
+                text: "⚠ 安全提示：服务器密码以明文保存在数据文件中。此外，Factorio 在某些情况下（例如加入时因模组同步而重启）会把包含 --password 的完整命令行写入 factorio-current.log。请勿分享这些文件。";
+                wrap: word-wrap;
+                font-size: 12px;
+            }
+        }
+    }
+
+    Rectangle { vertical-stretch: 1; }
+}

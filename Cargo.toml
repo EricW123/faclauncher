@@ -1,0 +1,26 @@
+[package]
+name = "factorio-launcher"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+directories = "6.0.0"
+env_logger = "0.11.12"
+log = "0.4.35"
+rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
+serde = { version = "1.0.229", features = ["derive"] }
+slint = "1"
+thiserror = "2.0.21"
+toml = "1.2.3"
+uuid = { version = "1.29.3", features = ["v4"] }
+
+[build-dependencies]
+slint-build = "1"
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+# Linux：让 Slint 的字体后端通过 dlopen 加载 fontconfig，无需安装 fontconfig-devel。
+# 仅为特性统一而引入，代码中不直接使用。
+[target.'cfg(target_os = "linux")'.dependencies]
+fontique = { version = "0.12", default-features = false, features = ["fontconfig-dlopen"] }
