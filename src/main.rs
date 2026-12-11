@@ -21,6 +21,10 @@ use model::{AppData, LaunchMode, ServerEntry};
 
 slint::include_modules!();
 
+/// 窗口的应用 ID（Wayland 的 app_id / X11 的 WM_CLASS），供桌面环境匹配图标、
+/// `.desktop` 文件和窗口规则。仅在 Linux 等 freedesktop 平台上生效。
+const APP_ID: &str = "factorio_launcher";
+
 /// 应用状态。`data` 为 `None` 表示数据文件无法使用，此时绝不写入 `data_path`。
 struct App {
     paths: Paths,
@@ -66,6 +70,10 @@ fn main() -> Result<(), slint::PlatformError> {
     }
 
     let ui = AppWindow::new()?;
+    // 必须在平台初始化（AppWindow::new）之后、窗口显示之前设置。
+    if let Err(e) = slint::set_xdg_app_id(APP_ID) {
+        log::warn!("无法设置窗口 app_id：{e}");
+    }
 
     // 首次使用时自动探测路径、推断启动方式。
     let mut detect_note = None;
